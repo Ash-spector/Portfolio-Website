@@ -1,0 +1,129 @@
+.techstack-section {
+  width: var(--cWidth, 90%);
+  max-width: 1400px;
+  margin: 250px auto 100px auto;
+  padding-top: 60px;
+  position: relative;
+  z-index: 10;
+  clear: both;
+  box-sizing: border-box;
+}
+
+.techstack-title {
+  font-size: 60px;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 50px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.techstack-title span {
+  color: var(--accentColor, #df8fec);
+}
+
+.tech-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 25px;
+  position: relative;
+  z-index: 10;
+  margin-bottom: 60px;
+}
+
+.tech-category-card {
+  background: rgba(18, 14, 24, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tech-category-card:hover {
+  border-color: rgba(223, 143, 236, 0.5);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 35px rgba(223, 143, 236, 0.15);
+}
+
+.tech-category-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.tech-category-header svg {
+  font-size: 24px;
+  color: var(--accentColor, #df8fec);
+}
+
+.tech-category-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.tech-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #e2e2e2;
+  transition: all 0.25s ease;
+}
+
+.tech-pill svg {
+  font-size: 17px;
+  color: var(--accentColor, #df8fec);
+  transition: transform 0.25s ease;
+}
+
+.tech-pill:hover {
+  background: rgba(223, 143, 236, 0.12);
+  border-color: rgba(223, 143, 236, 0.4);
+  color: #ffffff;
+  transform: scale(1.04);
+}
+
+.tech-pill:hover svg {
+  transform: scale(1.15);
+}
+
+.tech-canvas-container {
+  width: 100%;
+  height: 450px;
+  position: relative;
+  margin-top: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+@media only screen and (max-width: 900px) {
+  .techstack-title {
+    font-size: 40px;
+  }
+  .tech-categories-grid {
+    grid-template-columns: 1fr;
+  }
+  .tech-category-card {
+    padding: 20px;
+  }
+}

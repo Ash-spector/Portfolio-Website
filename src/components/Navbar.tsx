@@ -23,15 +23,23 @@ const Navbar = () => {
     smoother.scrollTop(0);
     smoother.paused(true);
 
-    let links = document.querySelectorAll(".header ul a");
+    let links = document.querySelectorAll("a[data-href], a[href^='#']");
     links.forEach((elem) => {
       let element = elem as HTMLAnchorElement;
       element.addEventListener("click", (e) => {
-        if (window.innerWidth > 1024) {
+        let section =
+          element.getAttribute("data-href") || element.getAttribute("href");
+        if (section && section.startsWith("#") && section.length > 1) {
           e.preventDefault();
-          let elem = e.currentTarget as HTMLAnchorElement;
-          let section = elem.getAttribute("data-href");
-          smoother.scrollTo(section, true, "top top");
+          ScrollTrigger.refresh();
+          if (smoother && window.innerWidth > 1024) {
+            smoother.scrollTo(section, true, "top top");
+          } else {
+            const target = document.querySelector(section);
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth" });
+            }
+          }
         }
       });
     });
@@ -43,14 +51,14 @@ const Navbar = () => {
     <>
       <div className="header">
         <a href="/#" className="navbar-title" data-cursor="disable">
-          Logo
+          ANIKET.SHUKLA
         </a>
         <a
-          href="mailto:example@mail.com"
+          href="mailto:shuklaaniket090@gmail.com"
           className="navbar-connect"
           data-cursor="disable"
         >
-          example@mail.com
+          shuklaaniket090@gmail.com
         </a>
         <ul>
           <li>

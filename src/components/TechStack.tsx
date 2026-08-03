@@ -11,6 +11,44 @@ import {
   RapierRigidBody,
 } from "@react-three/rapier";
 
+import {
+  SiPython,
+  SiCsharp,
+  SiCplusplus,
+  SiJavascript,
+  SiReact,
+  SiHtml5,
+  SiCss3,
+  SiDotnet,
+  SiFastapi,
+  SiJsonwebtokens,
+  SiPytorch,
+  SiHuggingface,
+  SiScikitlearn,
+  SiMicrosoftsqlserver,
+  SiMongodb,
+  SiMysql,
+  SiGithub,
+  SiPostman,
+  SiVisualstudiocode,
+  SiDocker,
+  SiGooglecolab,
+} from "react-icons/si";
+
+import {
+  FaCode,
+  FaDesktop,
+  FaServer,
+  FaBrain,
+  FaDatabase,
+  FaWrench,
+} from "react-icons/fa6";
+
+import { TbApi, TbDatabaseImport } from "react-icons/tb";
+
+import "./styles/TechStack.css";
+
+// 3D Texture Physics Spheres Setup
 const textureLoader = new THREE.TextureLoader();
 const imageUrls = [
   "/images/react2.webp",
@@ -23,10 +61,8 @@ const imageUrls = [
   "/images/javascript.webp",
 ];
 const textures = imageUrls.map((url) => textureLoader.load(url));
-
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
-
-const spheres = [...Array(30)].map(() => ({
+const spheres = [...Array(25)].map(() => ({
   scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
 }));
 
@@ -48,10 +84,10 @@ function SphereGeo({
   const api = useRef<RapierRigidBody | null>(null);
 
   useFrame((_state, delta) => {
-    if (!isActive) return;
+    if (!isActive || !api.current) return;
     delta = Math.min(0.1, delta);
     const impulse = vec
-      .copy(api.current!.translation())
+      .copy(api.current.translation())
       .normalize()
       .multiply(
         new THREE.Vector3(
@@ -61,7 +97,7 @@ function SphereGeo({
         )
       );
 
-    api.current?.applyImpulse(impulse, true);
+    api.current.applyImpulse(impulse, true);
   });
 
   return (
@@ -100,7 +136,7 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
   const ref = useRef<RapierRigidBody>(null);
 
   useFrame(({ pointer, viewport }) => {
-    if (!isActive) return;
+    if (!isActive || !ref.current) return;
     const targetVec = vec.lerp(
       new THREE.Vector3(
         (pointer.x * viewport.width) / 2,
@@ -109,7 +145,7 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
       ),
       0.2
     );
-    ref.current?.setNextKinematicTranslation(targetVec);
+    ref.current.setNextKinematicTranslation(targetVec);
   });
 
   return (
@@ -124,33 +160,94 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
   );
 }
 
+// Categorized Tech Data with Icons
+const categories = [
+  {
+    title: "Languages",
+    icon: <FaCode />,
+    skills: [
+      { name: "Python", icon: <SiPython /> },
+      { name: "C#", icon: <SiCsharp /> },
+      { name: "C++", icon: <SiCplusplus /> },
+      { name: "JavaScript", icon: <SiJavascript /> },
+      { name: "SQL", icon: <FaDatabase /> },
+    ],
+  },
+  {
+    title: "Frontend",
+    icon: <FaDesktop />,
+    skills: [
+      { name: "React.js", icon: <SiReact /> },
+      { name: "HTML5", icon: <SiHtml5 /> },
+      { name: "CSS3", icon: <SiCss3 /> },
+    ],
+  },
+  {
+    title: "Backend",
+    icon: <FaServer />,
+    skills: [
+      { name: "ASP.NET Core 8", icon: <SiDotnet /> },
+      { name: "FastAPI", icon: <SiFastapi /> },
+      { name: "EF Core", icon: <TbDatabaseImport /> },
+      { name: "REST APIs", icon: <TbApi /> },
+      { name: "JWT Auth", icon: <SiJsonwebtokens /> },
+    ],
+  },
+  {
+    title: "AI / ML",
+    icon: <FaBrain />,
+    skills: [
+      { name: "PyTorch", icon: <SiPytorch /> },
+      { name: "HuggingFace Transformers", icon: <SiHuggingface /> },
+      { name: "Scikit-learn", icon: <SiScikitlearn /> },
+      { name: "NLP", icon: <FaBrain /> },
+    ],
+  },
+  {
+    title: "Databases",
+    icon: <FaDatabase />,
+    skills: [
+      { name: "SQL Server", icon: <SiMicrosoftsqlserver /> },
+      { name: "MongoDB", icon: <SiMongodb /> },
+      { name: "MySQL", icon: <SiMysql /> },
+    ],
+  },
+  {
+    title: "Tools & Platforms",
+    icon: <FaWrench />,
+    skills: [
+      { name: "Git/GitHub", icon: <SiGithub /> },
+      { name: "Postman", icon: <SiPostman /> },
+      { name: "VS Code", icon: <SiVisualstudiocode /> },
+      { name: "Docker", icon: <SiDocker /> },
+      { name: "Google Colab", icon: <SiGooglecolab /> },
+    ],
+  },
+];
+
 const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
+    // Force GSAP ScrollTrigger to recalculate exact DOM layout post-mount
+    setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 100);
+
     const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      const threshold = document
-        .getElementById("work")!
-        .getBoundingClientRect().top;
-      setIsActive(scrollY > threshold);
+      const workElem = document.getElementById("work");
+      if (workElem) {
+        const rect = workElem.getBoundingClientRect();
+        // Activate 3D canvas physics ONLY after Work section pin completes
+        setIsActive(rect.bottom <= 100);
+      }
     };
-    document.querySelectorAll(".header a").forEach((elem) => {
-      const element = elem as HTMLAnchorElement;
-      element.addEventListener("click", () => {
-        const interval = setInterval(() => {
-          handleScroll();
-        }, 10);
-        setTimeout(() => {
-          clearInterval(interval);
-        }, 1000);
-      });
-    });
+
     window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
   const materials = useMemo(() => {
     return textures.map(
       (texture) =>
@@ -167,46 +264,73 @@ const TechStack = () => {
   }, []);
 
   return (
-    <div className="techstack">
-      <h2> My Techstack</h2>
+    <div className="techstack-section" id="techstack">
+      <h2 className="techstack-title">
+        My <span>Tech Stack</span>
+      </h2>
 
-      <Canvas
-        shadows
-        gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
-        camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
-        onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
-        className="tech-canvas"
-      >
-        <ambientLight intensity={1} />
-        <spotLight
-          position={[20, 20, 25]}
-          penumbra={1}
-          angle={0.2}
-          color="white"
-          castShadow
-          shadow-mapSize={[512, 512]}
-        />
-        <directionalLight position={[0, 5, -4]} intensity={2} />
-        <Physics gravity={[0, 0, 0]}>
-          <Pointer isActive={isActive} />
-          {spheres.map((props, i) => (
-            <SphereGeo
-              key={i}
-              {...props}
-              material={materials[Math.floor(Math.random() * materials.length)]}
-              isActive={isActive}
-            />
-          ))}
-        </Physics>
-        <Environment
-          files="/models/char_enviorment.hdr"
-          environmentIntensity={0.5}
-          environmentRotation={[0, 4, 2]}
-        />
-        <EffectComposer enableNormalPass={false}>
-          <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
-        </EffectComposer>
-      </Canvas>
+      {/* Categorized Tech Cards with Icons */}
+      <div className="tech-categories-grid">
+        {categories.map((cat, i) => (
+          <div className="tech-category-card" key={i}>
+            <div className="tech-category-header">
+              {cat.icon}
+              <h3>{cat.title}</h3>
+            </div>
+            <div className="tech-skills-list">
+              {cat.skills.map((skill, sIdx) => (
+                <div className="tech-pill" key={sIdx}>
+                  {skill.icon}
+                  <span>{skill.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Interactive 3D Physics Canvas */}
+      <div className="tech-canvas-container">
+        <Canvas
+          shadows
+          gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
+          camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
+          onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
+          className="tech-canvas"
+        >
+          <ambientLight intensity={1} />
+          <spotLight
+            position={[20, 20, 25]}
+            penumbra={1}
+            angle={0.2}
+            color="white"
+            castShadow
+            shadow-mapSize={[512, 512]}
+          />
+          <directionalLight position={[0, 5, -4]} intensity={2} />
+          <Physics gravity={[0, 0, 0]}>
+            <Pointer isActive={isActive} />
+            {spheres.map((props, i) => (
+              <SphereGeo
+                key={i}
+                {...props}
+                material={
+                  materials[Math.floor(Math.random() * materials.length)]
+                }
+                isActive={isActive}
+              />
+            ))}
+          </Physics>
+          <Environment
+            files="/models/char_enviorment.hdr"
+            environmentIntensity={0.5}
+            environmentRotation={[0, 4, 2]}
+          />
+          <EffectComposer enableNormalPass={false}>
+            <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
+          </EffectComposer>
+        </Canvas>
+      </div>
     </div>
   );
 };
