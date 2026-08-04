@@ -1,10 +1,10 @@
 .techstack-section {
   width: var(--cWidth, 90%);
   max-width: 1400px;
-  margin: 250px auto 100px auto;
-  padding-top: 60px;
+  margin: 120px auto 80px auto;
+  padding-top: 40px;
   position: relative;
-  z-index: 10;
+  z-index: 1;
   clear: both;
   box-sizing: border-box;
 }

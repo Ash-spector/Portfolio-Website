@@ -7,6 +7,9 @@
   color: var(--accentColor);
 }
 .work-section {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
   transition: 0s;
   height: 100vh;
   box-sizing: border-box;
@@ -24,7 +27,7 @@
   display: flex;
   height: 100%;
   margin-left: -80px;
-  padding-right: 400px;
+  padding-right: 80px;
   position: relative;
 }
 .work-box {
@@ -44,13 +47,12 @@
 .work-flex::before,
 .work-flex::after {
   content: "";
-  width: calc(50000vw);
+  width: 100%;
   height: 1px;
   background-color: #363636;
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 0;
-  transform: translateX(-50%);
 }
 .work-flex::after {
   top: 100%;

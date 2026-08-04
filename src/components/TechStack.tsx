@@ -235,11 +235,13 @@ const TechStack = () => {
     }, 100);
 
     const handleScroll = () => {
-      const workElem = document.getElementById("work");
-      if (workElem) {
-        const rect = workElem.getBoundingClientRect();
-        // Activate 3D canvas physics ONLY after Work section pin completes
-        setIsActive(rect.bottom <= 100);
+      const techElem = document.getElementById("techstack");
+      if (techElem) {
+        const rect = techElem.getBoundingClientRect();
+        // Activate 3D canvas physics as TechStack enters viewport
+        setIsActive(
+          rect.top <= window.innerHeight + 100 && rect.bottom >= -100
+        );
       }
     };
 

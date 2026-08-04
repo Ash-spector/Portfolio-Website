@@ -43,48 +43,65 @@ const projects = [
 
 const Work = () => {
   useGSAP(() => {
-    let translateX: number = 0;
+    function getScrollAmount() {
+      const workFlex = document.querySelector(".work-flex") as HTMLElement;
+      const boxes = document.querySelectorAll(".work-box");
+      if (!workFlex || !boxes || boxes.length === 0) return 0;
 
-    function setTranslateX() {
-      const box = document.getElementsByClassName("work-box");
-      if (!box || box.length === 0) return;
-      const workContainer = document.querySelector(".work-container");
-      if (!workContainer) return;
+      let totalWidth = 0;
+      boxes.forEach((box) => {
+        totalWidth += (box as HTMLElement).offsetWidth;
+      });
 
-      const rectLeft = workContainer.getBoundingClientRect().left;
-      const rect = box[0].getBoundingClientRect();
-      const parentWidth = box[0].parentElement!.getBoundingClientRect().width;
-      let padding: number =
-        parseInt(window.getComputedStyle(box[0]).padding) / 2;
-      translateX =
-        rect.width * box.length - (rectLeft + parentWidth) + padding + 150;
+      return Math.max(0, totalWidth - workFlex.clientWidth);
     }
 
-    setTranslateX();
+    let timeline: gsap.core.Timeline | null = null;
 
-    let timeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".work-section",
-        start: "top top",
-        end: () => `+=${translateX}`,
-        scrub: 1,
-        pin: true,
-        pinType: "transform",
-        pinSpacing: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        id: "work",
-      },
+    const timer = setTimeout(() => {
+      const workSection = document.querySelector(".work-section");
+      if (!workSection) return;
+
+      timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".work-section",
+          start: "top top",
+          end: () => `+=${getScrollAmount()}`,
+          scrub: 1,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          id: "work",
+        },
+      });
+
+      timeline.to(".work-flex", {
+        x: () => -getScrollAmount(),
+        ease: "none",
+      });
+
+      ScrollTrigger.refresh();
+    }, 100);
+
+    const handleLoad = () => {
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener("load", handleLoad);
+    const images = document.querySelectorAll(".work-flex img");
+    images.forEach((img) => {
+      img.addEventListener("load", handleLoad);
     });
 
-    timeline.to(".work-flex", {
-      x: () => -translateX,
-      ease: "none",
-    });
-
-    // Clean up (optional, good practice)
     return () => {
-      timeline.kill();
+      clearTimeout(timer);
+      window.removeEventListener("load", handleLoad);
+      images.forEach((img) => {
+        img.removeEventListener("load", handleLoad);
+      });
+      if (timeline) {
+        timeline.kill();
+      }
       ScrollTrigger.getById("work")?.kill();
     };
   }, []);
