@@ -13,24 +13,22 @@ import {
 
 import {
   SiPython,
-  SiCsharp,
+  SiSharp,
   SiCplusplus,
   SiJavascript,
   SiReact,
   SiHtml5,
-  SiCss3,
+  SiCss,
   SiDotnet,
   SiFastapi,
   SiJsonwebtokens,
   SiPytorch,
   SiHuggingface,
   SiScikitlearn,
-  SiMicrosoftsqlserver,
   SiMongodb,
   SiMysql,
   SiGithub,
   SiPostman,
-  SiVisualstudiocode,
   SiDocker,
   SiGooglecolab,
 } from "react-icons/si";
@@ -42,14 +40,20 @@ import {
   FaBrain,
   FaDatabase,
   FaWrench,
+  FaMicrosoft,
+  FaCodeBranch,
 } from "react-icons/fa6";
 
 import { TbApi, TbDatabaseImport } from "react-icons/tb";
 
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
 import "./styles/TechStack.css";
 
 // 3D Texture Physics Spheres Setup
+
 const textureLoader = new THREE.TextureLoader();
+
 const imageUrls = [
   "/images/react2.webp",
   "/images/next2.webp",
@@ -60,8 +64,11 @@ const imageUrls = [
   "/images/typescript.webp",
   "/images/javascript.webp",
 ];
+
 const textures = imageUrls.map((url) => textureLoader.load(url));
+
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
+
 const spheres = [...Array(25)].map(() => ({
   scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
 }));
@@ -85,7 +92,9 @@ function SphereGeo({
 
   useFrame((_state, delta) => {
     if (!isActive || !api.current) return;
+
     delta = Math.min(0.1, delta);
+
     const impulse = vec
       .copy(api.current.translation())
       .normalize()
@@ -110,11 +119,13 @@ function SphereGeo({
       colliders={false}
     >
       <BallCollider args={[scale]} />
+
       <CylinderCollider
         rotation={[Math.PI / 2, 0, 0]}
         position={[0, 0, 1.2 * scale]}
         args={[0.15 * scale, 0.275 * scale]}
       />
+
       <mesh
         castShadow
         receiveShadow
@@ -132,11 +143,15 @@ type PointerProps = {
   isActive: boolean;
 };
 
-function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
+function Pointer({
+  vec = new THREE.Vector3(),
+  isActive,
+}: PointerProps) {
   const ref = useRef<RapierRigidBody>(null);
 
   useFrame(({ pointer, viewport }) => {
     if (!isActive || !ref.current) return;
+
     const targetVec = vec.lerp(
       new THREE.Vector3(
         (pointer.x * viewport.width) / 2,
@@ -145,6 +160,7 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
       ),
       0.2
     );
+
     ref.current.setNextKinematicTranslation(targetVec);
   });
 
@@ -161,13 +177,14 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 }
 
 // Categorized Tech Data with Icons
+
 const categories = [
   {
     title: "Languages",
     icon: <FaCode />,
     skills: [
       { name: "Python", icon: <SiPython /> },
-      { name: "C#", icon: <SiCsharp /> },
+      { name: "C#", icon: <SiSharp /> },
       { name: "C++", icon: <SiCplusplus /> },
       { name: "JavaScript", icon: <SiJavascript /> },
       { name: "SQL", icon: <FaDatabase /> },
@@ -179,7 +196,7 @@ const categories = [
     skills: [
       { name: "React.js", icon: <SiReact /> },
       { name: "HTML5", icon: <SiHtml5 /> },
-      { name: "CSS3", icon: <SiCss3 /> },
+      { name: "CSS3", icon: <SiCss /> },
     ],
   },
   {
@@ -207,7 +224,7 @@ const categories = [
     title: "Databases",
     icon: <FaDatabase />,
     skills: [
-      { name: "SQL Server", icon: <SiMicrosoftsqlserver /> },
+      { name: "SQL Server", icon: <FaMicrosoft /> },
       { name: "MongoDB", icon: <SiMongodb /> },
       { name: "MySQL", icon: <SiMysql /> },
     ],
@@ -218,7 +235,7 @@ const categories = [
     skills: [
       { name: "Git/GitHub", icon: <SiGithub /> },
       { name: "Postman", icon: <SiPostman /> },
-      { name: "VS Code", icon: <SiVisualstudiocode /> },
+      { name: "VS Code", icon: <FaCodeBranch /> },
       { name: "Docker", icon: <SiDocker /> },
       { name: "Google Colab", icon: <SiGooglecolab /> },
     ],
@@ -229,25 +246,33 @@ const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
-    // Force GSAP ScrollTrigger to recalculate exact DOM layout post-mount
-    setTimeout(() => {
+    const timeout = window.setTimeout(() => {
       ScrollTrigger.refresh();
     }, 100);
 
     const handleScroll = () => {
       const techElem = document.getElementById("techstack");
+
       if (techElem) {
         const rect = techElem.getBoundingClientRect();
-        // Activate 3D canvas physics as TechStack enters viewport
+
         setIsActive(
-          rect.top <= window.innerHeight + 100 && rect.bottom >= -100
+          rect.top <= window.innerHeight + 100 &&
+          rect.bottom >= -100
         );
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   const materials = useMemo(() => {
@@ -271,7 +296,8 @@ const TechStack = () => {
         My <span>Tech Stack</span>
       </h2>
 
-      {/* Categorized Tech Cards with Icons */}
+      {/* Categorized Tech Cards */}
+
       <div className="tech-categories-grid">
         {categories.map((cat, i) => (
           <div className="tech-category-card" key={i}>
@@ -279,6 +305,7 @@ const TechStack = () => {
               {cat.icon}
               <h3>{cat.title}</h3>
             </div>
+
             <div className="tech-skills-list">
               {cat.skills.map((skill, sIdx) => (
                 <div className="tech-pill" key={sIdx}>
@@ -292,15 +319,29 @@ const TechStack = () => {
       </div>
 
       {/* Interactive 3D Physics Canvas */}
+
       <div className="tech-canvas-container">
         <Canvas
           shadows
-          gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
-          camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
-          onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
+          gl={{
+            alpha: true,
+            stencil: false,
+            depth: false,
+            antialias: false,
+          }}
+          camera={{
+            position: [0, 0, 20],
+            fov: 32.5,
+            near: 1,
+            far: 100,
+          }}
+          onCreated={(state) => {
+            state.gl.toneMappingExposure = 1.5;
+          }}
           className="tech-canvas"
         >
           <ambientLight intensity={1} />
+
           <spotLight
             position={[20, 20, 25]}
             penumbra={1}
@@ -309,27 +350,39 @@ const TechStack = () => {
             castShadow
             shadow-mapSize={[512, 512]}
           />
-          <directionalLight position={[0, 5, -4]} intensity={2} />
+
+          <directionalLight
+            position={[0, 5, -4]}
+            intensity={2}
+          />
+
           <Physics gravity={[0, 0, 0]}>
             <Pointer isActive={isActive} />
+
             {spheres.map((props, i) => (
               <SphereGeo
                 key={i}
                 {...props}
                 material={
-                  materials[Math.floor(Math.random() * materials.length)]
+                  materials[i % materials.length]
                 }
                 isActive={isActive}
               />
             ))}
           </Physics>
+
           <Environment
             files="/models/char_enviorment.hdr"
             environmentIntensity={0.5}
             environmentRotation={[0, 4, 2]}
           />
+
           <EffectComposer enableNormalPass={false}>
-            <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
+            <N8AO
+              color="#0f002c"
+              aoRadius={2}
+              intensity={1.15}
+            />
           </EffectComposer>
         </Canvas>
       </div>
